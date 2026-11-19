@@ -2,11 +2,11 @@ from fastapi import APIRouter, UploadFile, File, HTTPException
 import tempfile
 import os
 
-from backend.ingestion.ingestion import extract_text_from_pdf
+from backend.ingestion.pdf_extractor import extract_text_from_pdf
 from backend.ingestion.text_cleaner import clean_text
 from backend.ingestion.chunking import chunking_text
 from backend.ingestion.embedding_service import generate_embeddings
-from backend.ingestion.vectire_store import store_embeddings
+from backend.database.vector_store import store_embeddings
 
 router = APIRouter()
 
