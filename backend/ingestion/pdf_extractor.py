@@ -14,4 +14,4 @@ def extract_text_from_pdf(pdf_path):
             }
         ) # Append the extracted text to the list
 
-    return pages # Return the list of extracted text from all pages
+    return pages

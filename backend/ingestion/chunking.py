@@ -1,15 +1,17 @@
 def chunking_text(text: str, chunk_size: int = 500, overlap: int = 100) -> list:
-    words = text.split()  # Split the text into words
-    chunks = []  # Initialize an empty list to store the chunks
-
-    start = 0  # Initialize the starting index for chunking
-
+    words = text.split()  
+    chunks = [] 
+    start = 0 
+    
     while start < len(words):
         end = start + chunk_size  
         
-        chunk = ' '.join(words[start:end]) 
-        chunks.append(chunk)  
+        chunks.append(" ".join(words[start:end])) 
 
         start += chunk_size - overlap 
 
     return chunks
+
+def chunk_pages(pages: list[dict], chunk_size: int = 500, overlap: int = 100) -> list[dict]:
+    chunk_records = []
+    chunk_index = 0
