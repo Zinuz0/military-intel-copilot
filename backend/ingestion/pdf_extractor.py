@@ -1,11 +1,11 @@
 import fitz
 
-def extract_text_from_pdf(pdf_path):
+def extract_text_from_pdf(pdf_path) -> list[dict]:
     doc = fitz.open(pdf_path)
 
     pages = [] # initialize an empty list to store the extracted text from each page
 
-    for page_num, page in enumerate(doc): # Iterate through each page in the PDF
+    for page_num, page in enumerate(doc) :
         text = page.get_text() # Extract text from the current page
         pages.append(
             {

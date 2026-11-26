@@ -77,16 +77,16 @@ async def list_documents():
     return await get_all_documents()
 
 
-@router.get("/{document_id}")
-async def get_document(document_id: str):
+@router.get("/documents/{document_id}")
+async def get_document_by_id(document_id: str):
     doc = await get_document_by_id(document_id)
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found.")
     return doc
 
 
-@router.delete("/{document_id}")
-async def delete_document(document_id: str):
+@router.delete("/documents/{document_id}")
+async def delete_document_by_id(document_id: str):
     doc = await get_document_by_id(document_id)
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found.")

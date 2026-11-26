@@ -1,6 +1,5 @@
 from backend.ingestion.text_cleaner import clean_text
-
-
+ 
 def chunking_text(text: str, chunk_size: int = 500, overlap: int = 100) -> list[str]:
     words = text.split()  
     chunks = [] 
