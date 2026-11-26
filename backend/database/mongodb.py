@@ -4,6 +4,9 @@ import os
 from dotenv import load_dotenv
 from datetime import datetime, timezone
 
+from backend.database.schemas import ExtractedEntities
+from backend.ingestion.metadata import extract_document_metadata, extract_chunk_entities
+
 load_dotenv()
 
 client = AsyncIOMotorClient(os.getenv("MONGODB_URI", "mongodb://localhost:27017"))
@@ -14,20 +17,32 @@ documents = db["documents"]
 chunks_collection = db["chunks"]
 
 
-async def save_document(filename: str, content_hash: str, pages: list, chunks: list[dict], vector_ids: list[int]) -> ObjectId:
+async def save_document(
+    filename: str,
+    content_hash: str,
+    pages: list,
+    chunks: list[dict],
+    vector_ids: list[int],
+) -> ObjectId:
+    # Document-level metadata: NER over the full document text
+    doc_metadata: ExtractedEntities = extract_document_metadata(pages)
+
     document = {
         "filename": filename,
         "content_hash": content_hash,
         "total_pages": len(pages),
         "total_chunks": len(chunks),
         "status": "processed",
+        "metadata": doc_metadata.model_dump(),
         "created_at": datetime.now(timezone.utc),
     }
     result = await documents.insert_one(document)
     document_id = result.inserted_id
 
+    # Chunk records: NER per chunk for Knowledge Graph use later
     chunk_records = []
     for i, (chunk, vector_id) in enumerate(zip(chunks, vector_ids)):
+        chunk_entities: ExtractedEntities = extract_chunk_entities(chunk["text"])
         chunk_records.append({
             "chunk_id": f"{document_id}_{i}",
             "vector_id": vector_id,
@@ -37,6 +52,7 @@ async def save_document(filename: str, content_hash: str, pages: list, chunks: l
             "page_end": chunk.get("page"),
             "chunk_index": chunk.get("chunk_index", i),
             "text": chunk["text"],
+            "entities": chunk_entities.model_dump(),
             "embedding_model": "all-MiniLM-L6-v2",
             "created_at": datetime.now(timezone.utc),
         })
