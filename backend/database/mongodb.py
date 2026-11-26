@@ -3,7 +3,6 @@ from bson import ObjectId
 import os
 from dotenv import load_dotenv
 from datetime import datetime, timezone
-
 from backend.database.schemas import ExtractedEntities
 from backend.ingestion.metadata import extract_document_metadata, extract_chunk_entities
 
@@ -24,8 +23,9 @@ async def save_document(
     chunks: list[dict],
     vector_ids: list[int],
 ) -> ObjectId:
-    # Document-level metadata: NER over the full document text
-    doc_metadata: ExtractedEntities = extract_document_metadata(pages)
+
+    doc_metadata: ExtractedEntities = 
+    extract_document_metadata(pages)
 
     document = {
         "filename": filename,

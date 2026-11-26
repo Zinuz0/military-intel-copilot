@@ -60,14 +60,12 @@ def _extract_coords_regex(text: str) -> list[str]:
     return _COORD_PATTERN.findall(text)
 
 
-# ---------------------------------------------------------------------------
-# Public API
-# ---------------------------------------------------------------------------
+# Public API:
 
 def extract_entities_from_text(text: str) -> ExtractedEntities:
     """
     Run spaCy NER + regex on a single piece of text.
-    Returns an ExtractedEntities instance.
+    Returns an ExtractedEntities object.
     Used for both per-document and per-chunk extraction.
     """
     dates: set[str] = set(_extract_dates_regex(text))
@@ -101,11 +99,30 @@ def extract_entities_from_text(text: str) -> ExtractedEntities:
 
 def extract_document_metadata(pages: list[dict]) -> ExtractedEntities:
     """
-    Extracts document-level metadata by running NER over the full document text.
+    Extracts document-level metadata by running NER page by page and aggregating
+    results. Processing per page keeps each text well under spaCy's internal limit
+    and avoids sentence-context bleed across page boundaries.
     Receives the pages list from pdf_extractor.py — does not re-open the PDF.
     """
-    full_text = " ".join(p.get("text", "") for p in pages)
-    return extract_entities_from_text(full_text)
+    dates: set[str] = set()
+    locations: set[str] = set()
+    organizations: set[str] = set()
+    persons: set[str] = set()
+
+    for page in pages:
+        entities = extract_entities_from_text(page.get("text", ""))
+        dates.update(entities.dates)
+        locations.update(entities.locations)
+        organizations.update(entities.organizations)
+        persons.update(entities.persons)
+        # basically a union of all the entities found across pages
+
+    return ExtractedEntities(
+        dates=sorted(dates),
+        locations=sorted(locations),
+        organizations=sorted(organizations),
+        persons=sorted(persons),
+    )
 
 
 def extract_chunk_entities(chunk_text: str) -> ExtractedEntities:

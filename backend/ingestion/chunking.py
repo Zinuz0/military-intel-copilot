@@ -19,7 +19,7 @@ def chunk_pages(pages: list[dict], chunk_size: int = 500, overlap: int = 100) ->
         cleaned = clean_text(page["text"])
         if not cleaned:
             continue
-        
+
         for text in chunking_text(cleaned, chunk_size, overlap):
             chunk_records.append({
                 "chunk_index": chunk_index,
