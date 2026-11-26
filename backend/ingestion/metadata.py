@@ -18,7 +18,6 @@ from backend.database.schemas import ExtractedEntities
 
 logger = logging.getLogger(__name__)
 
-
 @lru_cache(maxsize=1)
 def _load_nlp():
     """Load the spaCy model once and cache it."""
@@ -31,16 +30,15 @@ def _load_nlp():
         )
         return None
 
-
 # ---------------------------------------------------------------------------
 # Regex patterns
 # ---------------------------------------------------------------------------
 
 _DATE_PATTERNS = [
-    r"\b\d{4}-\d{2}-\d{2}\b",                                          # 2024-05-12
-    r"\b\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*\s+\d{4}\b",  # 12 June 2024
-    r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*\s+\d{4}\b",             # June 2024
-    r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4}\b",  # January 1, 2024
+    r"\b\d{4}-\d{2}-\d{2}\b",
+    r"\b\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*\s+\d{4}\b", 
+    r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*\s+\d{4}\b",
+    r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4}\b",
 ]
 
 _COORD_PATTERN = re.compile(
@@ -48,26 +46,17 @@ _COORD_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
-
 def _extract_dates_regex(text: str) -> list[str]:
     found = []
     for pattern in _DATE_PATTERNS:
         found.extend(re.findall(pattern, text, flags=re.IGNORECASE))
     return list(dict.fromkeys(found))  # deduplicate, preserve order
 
-
 def _extract_coords_regex(text: str) -> list[str]:
     return _COORD_PATTERN.findall(text)
 
-
 # Public API:
-
 def extract_entities_from_text(text: str) -> ExtractedEntities:
-    """
-    Run spaCy NER + regex on a single piece of text.
-    Returns an ExtractedEntities object.
-    Used for both per-document and per-chunk extraction.
-    """
     dates: set[str] = set(_extract_dates_regex(text))
     locations: set[str] = set(_extract_coords_regex(text))
     organizations: set[str] = set()
@@ -96,14 +85,7 @@ def extract_entities_from_text(text: str) -> ExtractedEntities:
         persons=sorted(persons),
     )
 
-
 def extract_document_metadata(pages: list[dict]) -> ExtractedEntities:
-    """
-    Extracts document-level metadata by running NER page by page and aggregating
-    results. Processing per page keeps each text well under spaCy's internal limit
-    and avoids sentence-context bleed across page boundaries.
-    Receives the pages list from pdf_extractor.py — does not re-open the PDF.
-    """
     dates: set[str] = set()
     locations: set[str] = set()
     organizations: set[str] = set()

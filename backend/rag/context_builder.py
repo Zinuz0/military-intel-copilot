@@ -1,6 +1,5 @@
 from backend.database.mongodb import get_chunks_by_ids
 
-
 async def build_context(results: list[dict]) -> str:
     vector_ids = [item["index"] for item in results]
     chunks = await get_chunks_by_ids(vector_ids)
@@ -12,8 +11,8 @@ async def build_context(results: list[dict]) -> str:
     context = ""
     for chunk in ordered:
         context += (
-            f"Source: {chunk.get('filename', 'unknown')}\n"
-            f"Pages: {chunk.get('page_start')}–{chunk.get('page_end')}\n"
+            f"Source: {chunk.get('filename')}\n" 
+            f"Pages: {chunk.get('page')}\n"
             f"Content: {chunk['text']}\n\n"
         )
 
