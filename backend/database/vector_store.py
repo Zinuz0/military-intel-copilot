@@ -1,11 +1,15 @@
 import faiss
 import numpy as np
+import os
 
 dimension = 384
 
 INDEX_PATH = os.getenv("FAISS_INDEX_PATH", "data/faiss.index")
 
-index = faiss.IndexIDMap2(faiss.IndexFlatIP(dimension))
+if os.path.exists(INDEX_PATH):
+    index = faiss.read_index(INDEX_PATH)
+else:
+    index = faiss.IndexIDMap2(faiss.IndexFlatIP(dimension))
 
 def store_embeddings(embeddings, vector_ids):
     vectors = np.array(

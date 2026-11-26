@@ -1,28 +1,20 @@
-from backend.database.mongodb import get_chunks_by_indices
+from backend.database.mongodb import get_chunks_by_ids
 
-async def build_context(results):
 
-    chunks = await asyncio.to_thread(
-        [item["index"] for item in results]
-    )   
+async def build_context(results: list[dict]) -> str:
+    vector_ids = [item["index"] for item in results]
+    chunks = await get_chunks_by_ids(vector_ids)
+
+    # Sort chunks to match the FAISS ranking order
+    id_to_chunk = {c["vector_id"]: c for c in chunks}
+    ordered = [id_to_chunk[vid] for vid in vector_ids if vid in id_to_chunk]
 
     context = ""
+    for chunk in ordered:
+        context += (
+            f"Source: {chunk.get('filename', 'unknown')}\n"
+            f"Pages: {chunk.get('page_start')}–{chunk.get('page_end')}\n"
+            f"Content: {chunk['text']}\n\n"
+        )
 
-    for chunk in chunks:
-        context += f"""
-        source: {chunk['filename']}
-        Page: {chunk['page']}
-        Content: { chunk['text'] }
-        \n
-        """
-
-    return context
-
-    # the context string would look like this:
-    # source: example.pdf
-    # Page: 1
-    # Content: This is the text of the first chunk.
-    # source: example.pdf
-    # Page: 2
-    # Content: This is the text of the second chunk.
-    
+    return context.strip()
