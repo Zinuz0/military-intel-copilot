@@ -14,6 +14,7 @@ db = client["military_intelligence"]
 
 documents = db["documents"]
 chunks_collection = db["chunks"]
+vision_results = db["vision_results"]
 
 
 async def save_document(
@@ -24,8 +25,7 @@ async def save_document(
     vector_ids: list[int],
 ) -> ObjectId:
 
-    doc_metadata: ExtractedEntities = 
-    extract_document_metadata(pages)
+    doc_metadata: ExtractedEntities = extract_document_metadata(pages)
 
     document = {
         "filename": filename,
@@ -83,3 +83,12 @@ async def delete_document_by_id(document_id: str) -> None:
 
 async def get_chunks_by_ids(vector_ids: list[int]) -> list:
     return await chunks_collection.find({"vector_id": {"$in": vector_ids}}).to_list(length=None)
+
+
+async def save_vision_result(result: dict) -> str:
+    await vision_results.insert_one(dict(result))
+    return result["analysis_id"]
+
+
+async def get_vision_result(analysis_id: str) -> dict | None:
+    return await vision_results.find_one({"analysis_id": analysis_id})
