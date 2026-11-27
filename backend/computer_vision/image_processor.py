@@ -11,5 +11,5 @@ def load_model(model_path: str) -> yolov8n.YOLO:
     return model
 
 def run_detection(image_array: np.ndarray, confidence_threshold: float = 0.4) -> list[dict]:
-    
+     
     
