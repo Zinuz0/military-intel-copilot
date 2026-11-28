@@ -34,7 +34,7 @@ CATEGORY_COLORS: dict[str, tuple[int, int, int]] = {
 }
 
 
-def _ensure_uint8_bgr(image_array: np.ndarray) -> np.ndarray:
+def ensure_uint8_bgr(image_array: np.ndarray) -> np.ndarray:
     """Convert normalized float images to uint8 BGR if needed."""
     if image_array.dtype != np.uint8:
         return (np.clip(image_array, 0.0, 1.0) * 255).astype(np.uint8)
@@ -47,7 +47,7 @@ def segment_image(image_array: np.ndarray) -> dict:
     vegetation, water, urban, bare_ground, and unknown.
     Returns label mask, per-category binary masks, region statistics, and annotated image.
     """
-    image_uint8 = _ensure_uint8_bgr(image_array)
+    image_uint8 = ensure_uint8_bgr(image_array)
     image_hsv = cv2.cvtColor(image_uint8, cv2.COLOR_BGR2HSV)
 
     height, width = image_uint8.shape[:2]
@@ -127,7 +127,7 @@ def annotate_segments(
     Overlay a semi-transparent colour-coded segment mask on the image.
     Returns the annotated BGR uint8 image array.
     """
-    base = _ensure_uint8_bgr(image_array).copy()
+    base = ensure_uint8_bgr(image_array).copy()
     overlay = base.copy()
 
     for category, color in CATEGORY_COLORS.items():
