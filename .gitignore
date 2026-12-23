@@ -1,0 +1,23 @@
+# Environment secrets
+.env
+.env.local
+.env.*.local
+
+# Python virtual environments & bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Frontend dependencies & build output
+frontend/node_modules/
+frontend/dist/
+
+# Runtime generated data & model weights
+data/
+models/*.pt
+
+# OS / logs
+.DS_Store
+*.log
